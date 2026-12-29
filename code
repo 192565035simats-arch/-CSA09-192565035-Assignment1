@@ -1,0 +1,95 @@
+
+import java.util.HashMap;
+import java.util.Map;
+
+class Patient {
+
+    // Static member: shared by all Patient objects
+    static int registeredPatientCount = 0;
+
+    int patientId;
+    String patientName;
+    int tokenNumber;
+
+    // Constructor
+    Patient(int patientId, String patientName, int tokenNumber) {
+        this.patientId = patientId;
+        this.patientName = patientName;
+        this.tokenNumber = tokenNumber;
+
+        registeredPatientCount++;
+    }
+
+    // Static method
+    static void displayPatientCount() {
+        System.out.println("Total Registered Patients: "
+                           + registeredPatientCount);
+    }
+
+    void displayPatient() {
+        System.out.println("Patient ID: " + patientId);
+        System.out.println("Patient Name: " + patientName);
+        System.out.println("Token Number: " + tokenNumber);
+    }
+}
+
+class HealthCentreBranch {
+
+    // Static token sequence maintained separately for each branch
+    static Map<String, Integer> tokenSequence = new HashMap<>();
+
+    String branchName;
+
+    HealthCentreBranch(String branchName) {
+        this.branchName = branchName;
+    }
+
+    // Static synchronized method
+    static synchronized int generateToken(String branchName) {
+        int token = tokenSequence.getOrDefault(branchName, 0) + 1;
+        tokenSequence.put(branchName, token);
+        return token;
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        HealthCentreBranch branch1 =
+                new HealthCentreBranch("Branch A");
+
+        HealthCentreBranch branch2 =
+                new HealthCentreBranch("Branch B");
+
+        Patient p1 = new Patient(
+                101, "Ravi",
+                HealthCentreBranch.generateToken("Branch A"));
+
+        Patient p2 = new Patient(
+                102, "Kumar",
+                HealthCentreBranch.generateToken("Branch A"));
+
+        Patient p3 = new Patient(
+                103, "Priya",
+                HealthCentreBranch.generateToken("Branch B"));
+
+        System.out.println("Branch A Patients:");
+        p1.displayPatient();
+        p2.displayPatient();
+
+        System.out.println("\nBranch B Patients:");
+        p3.displayPatient();
+
+        System.out.println();
+
+        // Display static patient count
+        Patient.displayPatientCount();
+
+        // Object life cycle demonstration
+        p1 = null;
+
+        // p1 object becomes eligible for garbage collection
+        System.out.println("Patient p1 is eligible for GC.");
+    }
+}
